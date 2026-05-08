@@ -7,6 +7,10 @@ package br.jfdr.eti.fastfurious.controller;
 import br.jfdr.eti.fastfurious.domain.model.Produto;
 import br.jfdr.eti.fastfurious.domain.repository.ProdutoRepository;
 import br.jfdr.eti.fastfurious.dto.ProdutoDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
@@ -33,12 +37,24 @@ public class ProdutoController {
     private ProdutoRepository produtoRepository;
 
     @GetMapping("/produtos")
+    @Operation(summary = "Pega todos os produtos", description = "Retorna lista de produtos")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "sucesso"),
+        @ApiResponse(responseCode = "404", description = "Not found")})
+    
     public List<Produto> listas() {
 
         return produtoRepository.findAll();
     }
 
     @GetMapping("/produtos/{produtoID}")
+    
+    @Operation(summary = "Pega todos os produtos pelo id", description = "Retorna lista de produtos pelo id")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "sucesso"),
+        @ApiResponse(responseCode = "404", description = "Not found")
+    })
+    
     public ResponseEntity<ProdutoDTO> buscar(@Valid @PathVariable Long produtoID) {
         Optional<Produto> produto = produtoRepository.findById(produtoID);
 
@@ -61,6 +77,14 @@ public class ProdutoController {
     }
 
     @PostMapping("/produtos")
+    
+    @Parameter(name = "produto", description = "add produto")
+    @Operation(summary = "Recebe as informações", description = "Adiciona o produto")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully"),
+        @ApiResponse(responseCode = "400", description = "Bad Request")
+    })
+    
     @ResponseStatus(HttpStatus.CREATED)
     public ProdutoDTO adicionar(@Valid @RequestBody ProdutoDTO produtoDTO) {
 
@@ -79,6 +103,14 @@ public class ProdutoController {
     }
 
     @PutMapping("/produtos/{produtoID}")
+    
+    @Parameter(name = "pedido id", description = "atualiza o produto")
+    @Operation(summary = "atualiza o produto e suas características", description = "Faz atualizações")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully"),
+        @ApiResponse(responseCode = "400", description = "Bad Request")
+    })
+    
     public ResponseEntity<ProdutoDTO> atualizar(@Valid @PathVariable Long produtoID,
             @RequestBody ProdutoDTO produtodto) {
 
@@ -103,6 +135,14 @@ public class ProdutoController {
     }
 
     @DeleteMapping("/produtos/{produtoID}")
+    
+    @Parameter(name = "id", description = "produto id", example = "1")
+    @Operation(summary = "Procura produto pelo ID", description = "Deleta o produto pelo ID e muda status")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully retrieved"),
+        @ApiResponse(responseCode = "400", description = "Bad Request")
+    })
+    
     public ResponseEntity<Void> excluir(@Valid @PathVariable Long produtoID) {
 
         // 1. Verificamos se o produto existe antes de tentar apagar
@@ -118,6 +158,14 @@ public class ProdutoController {
     }
 
     @GetMapping("/cat/{categoria}")
+    
+    @Parameter(name = "produto", description = "busca categoria do produto")
+    @Operation(summary = "Procura produto pela categoria", description = "Faz listagem")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Successfully"),
+        @ApiResponse(responseCode = "400", description = "Bad Request")
+    })
+    
     public ResponseEntity<List<ProdutoDTO>> buscarPorCategoria(@PathVariable String categoria) {
         List<Produto> produtos = produtoRepository.findByCategoria(categoria);
 
